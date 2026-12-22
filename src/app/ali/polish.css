@@ -1,0 +1,269 @@
+/* Polish pass (2026-11-21): the details that make the shell feel finished, side by side with TradingView. Loaded last; one rule per item
+   of the checklist in docs/ali/polish-checklist.md, each marked with its number. */
+html.ali {
+  --ai-dim: #6c6c76;                                   /* P1 dim text was 3:1 on the panels; now 4.5:1 */
+  --ai-radius-s: 6px; --ai-radius: 8px; --ai-radius-l: 12px;
+  --ai-shadow: 0 12px 32px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.35);
+  --ai-ease: cubic-bezier(.2,.8,.2,1);
+  --ai-focus: 0 0 0 2px rgba(61,123,255,.55);
+  -webkit-tap-highlight-color: transparent;            /* P2 no grey flash on iOS taps */
+  -webkit-text-size-adjust: 100%;
+}
+html.ali, html.ali body { overscroll-behavior: none; } /* P3 no rubber-band of the whole page on iOS */
+html.ali :is(.ai-top, .ai-left, .ai-right, .ai-tabs, .ai-chips, .ai-head, .ai-legend, .statusbar, .ai-watch-cols) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } /* P4 a long press does not select the chrome */
+
+/* P5 one easing and duration for every hover and press */
+html.ali :is(.ai-tb-btn, .ai-tb-sym, .ai-tf, .ai-lt, .ai-rs, .ai-tool, .ai-icon-btn, .ai-lg-btn, .ai-lg-more, .ai-menu-row, .ai-wr, .ai-chip, .ai-chip-ico, .ai-tab, .ai-dlg-btn, .ai-dlg-tab, .ai-inds-row, .ai-inds-nav-item, .ai-tool-row, .ai-of-fold-head, .ai-seg-btn, .ai-wide-btn, .ai-dp-btn, .ai-dp-round) {
+  transition: background-color .12s var(--ai-ease), color .12s var(--ai-ease), transform .12s var(--ai-ease), opacity .12s var(--ai-ease), border-color .12s var(--ai-ease);
+}
+/* P6 a press answers at once: a slight press-in (the touch's "haptic" cue) */
+html.ali :is(.ai-tb-btn, .ai-lt, .ai-rs, .ai-tool, .ai-icon-btn, .ai-chip, .ai-chip-ico, .ai-tab, .ai-dlg-btn, .ai-dp-btn, .ai-dp-round, .ai-primary, .ai-wide-btn, .ai-tfs-item, .ai-tfs-fav):active { transform: scale(.94); }
+html.ali :is(.ai-menu-row, .ai-wr, .ai-inds-row, .ai-tool-row, .ai-of-fold-head):active { background-color: rgba(255,255,255,.09); }
+/* P7 disabled controls read as disabled */
+html.ali button:disabled, html.ali button[aria-disabled="true"] { opacity: .4; cursor: default; transform: none !important; }
+/* P8 a keyboard focus ring everywhere, never on a mouse click */
+html.ali :is(button, [role="button"], input, select, textarea, a):focus-visible { outline: none; box-shadow: var(--ai-focus); }
+html.ali :is(button, [role="button"]):focus:not(:focus-visible) { outline: none; }
+/* P9 search fields: a quiet accent border and glow instead of the heavy blue ring */
+html.ali .ai-search { transition: border-color .12s, box-shadow .12s, background-color .12s; }
+html.ali .ai-search:focus, html.ali .ai-search:focus-visible { border-color: rgba(61,123,255,.7); box-shadow: 0 0 0 3px rgba(61,123,255,.18); background-color: #1d1d22; outline: none; }
+html.ali .ai-search::placeholder { color: var(--ai-dim); }
+
+/* P10 dialogs open with a short fade and lift (desktop) */
+html.ali[data-ali="desktop"] .ai-dlg { transition: opacity .16s var(--ai-ease), transform .16s var(--ai-ease); box-shadow: var(--ai-shadow); border-radius: var(--ai-radius-l); }
+/* P11 popovers and menus fade in from their anchor */
+@keyframes ai-pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+html.ali .ai-pop { animation: ai-pop-in .12s var(--ai-ease) backwards; box-shadow: var(--ai-shadow); border-radius: 10px; }
+/* P12 phone sheets slide with the platform's curve */
+html.ali[data-ali="phone"] :is(.ai-sheet, .ai-dlg) { transition: transform .22s var(--ai-ease) !important; box-shadow: 0 -8px 30px rgba(0,0,0,.5); }
+/* P13 one radius per size: menu rows 7, buttons 8, cards 10, dialogs 12 */
+html.ali .ai-menu-row { border-radius: 7px; }
+html.ali .ai-tool-row { border-radius: 7px; }
+/* P14 one accent for selection (the tool row and tile used two blues; the grips a third) */
+html.ali .ai-tool-row.on { background: rgba(61,123,255,.18); }
+html.ali .ai-tool-tile.on { border-color: var(--ai-accent); background: rgba(61,123,255,.14); }
+html.ali .ai-watch-grip:hover, html.ali .ai-watch-grip.on { background: linear-gradient(90deg, transparent 2px, var(--ai-accent) 2px, var(--ai-accent) 4px, transparent 4px); }
+
+/* P15 thin dark scrollbars in panels and dialogs (the default white bars broke the dark theme) */
+html.ali * { scrollbar-width: thin; scrollbar-color: #2e2e35 transparent; }
+html.ali ::-webkit-scrollbar { width: 8px; height: 8px; }
+html.ali ::-webkit-scrollbar-thumb { background: #2e2e35; border-radius: 4px; border: 2px solid transparent; background-clip: padding-box; }
+html.ali ::-webkit-scrollbar-thumb:hover { background-color: #3d3d46; }
+html.ali ::-webkit-scrollbar-track, html.ali ::-webkit-scrollbar-corner { background: transparent; }
+/* P16 momentum scrolling and no scroll chaining in every scroller */
+html.ali :is(.ai-sheet-body, .ai-dlg-body, .ai-inds-list, .ai-inds-nav, .ai-of-panel, .ai-watch) { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+/* P17 numbers line up: tabular figures wherever prices and percentages are listed */
+html.ali :is(.ai-wr, .ai-legend, .ai-of-panel, .ai-kv, .ai-wi-px, .statusbar, .ai-top-quote, .ai-head-day) { font-variant-numeric: tabular-nums; }
+/* P18 the legend's values in a calmer weight than its names, as TradingView's */
+html.ali .ai-lg-val { color: var(--ai-text); opacity: .92; font-weight: 500; margin-left: 2px; }
+html.ali .ai-lg-name { color: #d4d4da; }
+/* P19 a legend row shows its box on hover, so its buttons are found */
+html.ali[data-ali="desktop"] .ai-lg-row { padding: 0 4px; margin-left: -4px; border-radius: var(--ai-radius-s); border: 1px solid transparent; transition: border-color .12s, background-color .12s; }
+html.ali[data-ali="desktop"] .ai-lg-row:hover { border-color: #2a2a31; background: rgba(15,15,18,.72); }
+/* P20 a hidden layer is greyed as a whole (its value too), not only its name */
+html.ali .ai-lg-row.hidden :is(.ai-lg-name, .ai-lg-val, .ai-lg-hint) { opacity: .4; }
+
+/* P21 watchlist: the current symbol carries an accent edge; the column heads are small caps */
+html.ali .ai-wr { position: relative; }
+html.ali .ai-wr.on::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--ai-accent); }
+html.ali .ai-watch-cols span { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ai-dim); }
+/* P22 toolbar icons one size (19, 20 and 21 px were mixed) */
+html.ali[data-ali="desktop"] :is(.ai-tb-btn, .ai-lt, .ai-rs) svg { width: 20px; height: 20px; }
+html.ali[data-ali="desktop"] .ai-tool svg, html.ali[data-ali="desktop"] .ai-tool .draw-glyph { width: 20px; height: 20px; }
+/* P23 toolbar separators: one height and tone */
+html.ali .ai-tb-sep { width: 1px; height: 20px; background: var(--ai-line2); margin: 0 6px; flex: none; }
+/* P24 the active timeframe reads as selected without shouting */
+html.ali .ai-tf.on { background: #24242a; box-shadow: inset 0 0 0 1px #33333b; }
+
+/* P25 the status bar: smaller, quieter, aligned figures */
+html.ali .statusbar { font-size: 11.5px; letter-spacing: .01em; }
+/* P26 toasts in the shell's style: dark glass card, soft shadow, slides up */
+@keyframes ai-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+html.ali .toast { background: rgba(28,28,33,.94); color: var(--ai-text); border: 1px solid #2c2c33; border-radius: 10px; box-shadow: var(--ai-shadow); padding: 9px 10px 9px 14px; font-size: 13px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); animation: ai-toast-in .18s var(--ai-ease) backwards; }
+html.ali .toast-action { border: 0; border-radius: 6px; background: rgba(255,255,255,.08); color: #fff; font-weight: 600; padding: 4px 10px; }
+html.ali .toast-action:hover { background: rgba(255,255,255,.16); color: #fff; }
+html.ali[data-ali="phone"] .toast { bottom: calc(env(safe-area-inset-bottom) + 132px); }
+
+/* ---- Order flow panel ---- */
+/* P27 chevrons turn in 150 ms on the shared curve; a body the hand opened fades in (not the panel's redraws every 2 s) */
+html.ali .ai-of-fold-head .chev { transition: transform .15s var(--ai-ease); display: inline-block; text-align: center; }
+@keyframes ai-fold-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+html.ali .ai-of-fold.open.anim > .ai-of-fold-body { animation: ai-fold-in .15s var(--ai-ease) backwards; }
+/* P28 rows answer the pointer */
+html.ali .ai-of-fold-head { border-radius: 6px; padding-left: 2px; padding-right: 4px; }
+html.ali .ai-of-fold-head:hover { background: rgba(255,255,255,.04); }
+/* P29 section labels: one small-caps style */
+html.ali .ai-of-sec { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ai-dim); margin: 12px 0 6px; }
+/* P30 the docked panel's head stays put and is set apart by a hairline */
+html.ali .ai-of-dock > .ai-of-panel .ai-of-head { border-bottom: 1px solid var(--ai-line); }
+/* P31 the next-target card matches the other cards' radius and border */
+html.ali .ai-of-next { border-radius: var(--ai-radius); border: 1px solid var(--ai-line2); }
+/* P32 the phone's order-flow chip in the same glass as the drawing pill */
+html.ali[data-ali="phone"] .ai-of-panel:not(.in-sheet) { background: rgba(28,28,32,.82); border: 1px solid rgba(255,255,255,.06); border-radius: 12px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+
+/* ---- phone: touch targets and safe areas ---- */
+/* P33 44 px targets for everything a thumb taps */
+html.ali[data-ali="phone"] :is(.ai-sheet-x, .ai-dlg-head .ai-icon-btn) { width: 44px; height: 44px; }
+html.ali[data-ali="phone"] .ai-chip-ico { width: 44px; height: 44px; }
+html.ali[data-ali="phone"] .ai-chip { height: 40px; min-width: 48px; border-radius: 20px; }
+html.ali[data-ali="phone"] .ai-tab { min-height: 48px; justify-content: center; }
+html.ali[data-ali="phone"] .ai-lg-more { min-width: 44px; height: 44px; justify-content: center; }
+html.ali[data-ali="phone"] .ai-lg-btn { width: 40px; height: 40px; }
+html.ali[data-ali="phone"] .ai-menu-row { min-height: 48px; }
+html.ali[data-ali="phone"] .ai-dlg-tab { height: 44px; }
+html.ali[data-ali="phone"] .ai-dp-btn { width: 44px; height: 44px; }
+html.ali[data-ali="phone"] .ai-dp-round { width: 44px; height: 44px; }
+/* P34 the notch and home bar held sideways: the bars keep clear of the side insets too */
+html.ali[data-ali="phone"] :is(.ai-head, .ai-chips) { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+html.ali[data-ali="phone"] .ai-tabs { padding-left: max(4px, env(safe-area-inset-left)); padding-right: max(4px, env(safe-area-inset-right)); }
+html.ali[data-ali="phone"] .ai-drawpill { left: max(10px, env(safe-area-inset-left)); }
+/* P35 a sheet's last row is not under the home bar */
+html.ali[data-ali="phone"] :is(.ai-sheet-body, .ai-dlg-body) { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+/* P36 the tab bar's labels one weight; the current tab is brighter */
+html.ali .ai-tab { color: #b4b4bc; font-weight: 500; }
+html.ali .ai-tab.on { color: #fff; }
+
+/* P37 indicator list: the "on chart" mark in the shell's green; the category tags legible */
+html.ali .ai-inds-on { color: var(--ai-up); }
+html.ali .ai-inds-tag { color: var(--ai-dim); }
+
+/* P38 nothing animates for those who asked the system for less motion */
+@media (prefers-reduced-motion: reduce) {
+  html.ali *, html.ali *::before, html.ali *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* P39 the chart's own loading state: ghost candles shimmer until the timeframe's candles arrive, then fade */
+html.ali .ai-chart-skel { position: absolute; inset: 0 var(--ai-axis-w, 64px) 26px 0; z-index: 3; pointer-events: none; display: grid; place-items: center; transition: opacity .2s var(--ai-ease); }
+html.ali .ai-chart-skel.gone { opacity: 0; }
+html.ali .ai-skel-bars { position: absolute; left: 6%; right: 8%; bottom: 20%; height: 44%; display: flex; align-items: flex-end; gap: 1.4%; opacity: .55; }
+html.ali .ai-skel-bars i { flex: 1; border-radius: 2px; background: linear-gradient(90deg, #16161a 0%, #24242a 50%, #16161a 100%); background-size: 300% 100%; animation: ai-skel 1.4s ease-in-out infinite; }
+html.ali .ai-skel-note { position: relative; color: var(--ai-muted); font-size: 12.5px; letter-spacing: .02em; }
+@keyframes ai-skel { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* ---- Indicators (after OpenMarket's): search, featured carousel, chips, rows with a live preview and a round +, a card per entry ---- */
+html.ali[data-ali="desktop"] .ai-sheet.ai-ix-sheet { width: min(980px, calc(100vw - 48px)); height: min(720px, 88vh); }
+.ai-sheet-body.ai-ix { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 4px 16px 0; gap: 10px; }
+.ai-ix-search { flex: none; height: 44px; border-radius: 12px; padding-left: 40px; background: #19191d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238b8b93' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E") no-repeat 13px center; }
+.ai-ix-cols { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.ai-ix-nav { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.ai-ix-nav::-webkit-scrollbar { display: none; }
+.ai-ix-chip { flex: none; height: 34px; padding: 0 14px; border: 1px solid #2a2a31; border-radius: 17px; background: #151518; color: #c9c9cf; font: inherit; font-size: 13.5px; cursor: pointer; white-space: nowrap; transition: background-color .15s var(--ai-ease), color .15s, border-color .15s; }
+.ai-ix-chip:hover { border-color: #3a3a42; color: #fff; }
+.ai-ix-chip.on { background: #f2f2f4; border-color: #f2f2f4; color: #0b0b0d; font-weight: 600; }
+.ai-ix-main { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+.ai-ix-head { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ai-dim); padding: 14px 2px 8px; }
+/* featured carousel (phone) */
+.ai-ix-carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 2px -16px 0; padding: 4px 16px 6px; scroll-padding: 16px; }
+.ai-ix-carousel::-webkit-scrollbar { display: none; }
+.ai-ix-carousel .ai-ix-tile { flex: none; width: 70%; max-width: 280px; scroll-snap-align: start; }
+/* cards */
+.ai-ix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 12px; }
+.ai-ix-tile { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; border: 1px solid #24242a; border-radius: 12px; background: #131316; color: var(--ai-text); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: border-color .15s var(--ai-ease), transform .15s var(--ai-ease), background-color .15s; }
+.ai-ix-tile:hover { border-color: #3a3a44; background: #16161a; transform: translateY(-1px); }
+.ai-ix-tile:active { transform: scale(.98); }
+.ai-ix-tile.on { border-color: rgba(61,123,255,.55); }
+.ai-ix-tile-prev { display: block; width: 100%; height: 112px; border-bottom: 1px solid #1f1f24; }
+.ai-ix-tile.feat .ai-ix-tile-prev { height: 128px; }
+.ai-ix-tile-text { display: flex; flex-direction: column; gap: 2px; padding: 10px 52px 12px 12px; min-width: 0; }
+.ai-ix-tile-text strong { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai-ix-tile-text small { font-size: 12px; color: var(--ai-muted); }
+.ai-ix-tile .ai-ix-add { position: absolute; right: 10px; bottom: 10px; }
+/* rows (phone lists) */
+.ai-ix-list { display: flex; flex-direction: column; }
+.ai-ix-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 8px 2px; border: 0; border-bottom: 1px solid #1c1c21; background: none; color: var(--ai-text); font: inherit; text-align: left; cursor: pointer; border-radius: 0; }
+.ai-ix-row:active { background: rgba(255,255,255,.04); }
+.ai-ix-thumb { flex: none; width: 76px; height: 50px; border-radius: 9px; border: 1px solid #24242a; }
+.ai-ix-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ai-ix-text strong { font-size: 15px; font-weight: 600; }
+.ai-ix-text small { font-size: 12.5px; color: var(--ai-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the round + (a check once a layer is on) */
+.ai-ix-add { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #2a2a31; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .15s var(--ai-ease), transform .15s var(--ai-ease); }
+.ai-ix-add svg { width: 18px; height: 18px; }
+.ai-ix-add:hover { background: #3a3a44; }
+.ai-ix-add.on { background: var(--ai-accent); }
+.ai-ix-add.pop { transform: scale(1.18); }
+html.ali[data-ali="phone"] .ai-ix-row .ai-ix-add { width: 40px; height: 40px; margin-right: 2px; }
+/* desktop: categories down the left, cards on the right */
+html.ali[data-ali="desktop"] .ai-ix-cols { flex-direction: row; gap: 16px; border-top: 1px solid var(--ai-line); margin: 0 -16px; padding: 0 16px; }
+html.ali[data-ali="desktop"] .ai-ix-nav { flex-direction: column; width: 200px; margin: 0; padding: 12px 0; overflow: visible; gap: 2px; }
+html.ali[data-ali="desktop"] .ai-ix-chip { height: 34px; border: 0; border-radius: 8px; background: none; text-align: left; justify-content: flex-start; display: flex; align-items: center; }
+html.ali[data-ali="desktop"] .ai-ix-chip:hover { background: #1c1c21; }
+html.ali[data-ali="desktop"] .ai-ix-chip.on { background: #24242a; color: #fff; }
+html.ali[data-ali="desktop"] .ai-ix-main { padding: 6px 2px 18px 0; }
+/* the entry's card */
+html.ali .ai-sheet.ai-ix-card-sheet { z-index: 2; }
+html.ali[data-ali="desktop"] .ai-sheet.ai-ix-card-sheet { width: 560px; }
+.ai-ix-card { display: flex; flex-direction: column; gap: 14px; padding-top: 2px; }
+.ai-ix-big { display: block; width: 100%; height: 220px; border-radius: 14px; border: 1px solid #24242a; }
+html.ali[data-ali="desktop"] .ai-ix-big { height: 260px; }
+.ai-ix-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ai-ix-card-head > div { display: flex; flex-direction: column; gap: 3px; }
+.ai-ix-card-head strong { font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+.ai-ix-card-head small { font-size: 13px; color: var(--ai-muted); }
+.ai-ix-state { flex: none; font-size: 12.5px; color: var(--ai-up); padding-top: 6px; }
+.ai-ix-actions { display: flex; gap: 10px; }
+.ai-ix-cta { flex: 1 1 auto; height: 50px; border-radius: 14px; border: 0; background: #f2f2f4; color: #0b0b0d; font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; transition: background-color .15s var(--ai-ease), transform .12s var(--ai-ease); }
+.ai-ix-cta:hover { background: #fff; }
+.ai-ix-cta:active { transform: scale(.98); }
+.ai-ix-cta.remove { background: #2a1616; color: #ff8a7a; }
+.ai-ix-cta.remove:hover { background: #351a1a; }
+.ai-ix-settings { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 18px; border-radius: 14px; border: 1px solid #2c2c33; background: #18181c; color: var(--ai-text); font: inherit; font-size: 15px; cursor: pointer; }
+.ai-ix-settings:hover { background: #222227; }
+.ai-ix-settings svg { width: 18px; height: 18px; }
+.ai-ix-desc { margin: 0; font-size: 14.5px; line-height: 1.5; color: #d2d2d8; }
+.ai-ix-note { margin: 0 0 6px; font-size: 12px; color: var(--ai-dim); }
+html.ali .ai-ix-tile.on, html.ali .ai-ix-row.on { background-color: #131316; color: var(--ai-text); }
+html.ali .ai-ix-row.on { background-color: transparent; }
+html.ali .ai-ix-tile.on:hover { background-color: #16161a; }
+
+/* P40 Phone pane studies: RSI, MACD and the rest sit under the chart on the chart tab, as on TradingView's app, instead of hiding behind a tab Ali Charts doesn't show. */
+html.ali[data-layout^="phone"] main[data-tab="map"] .pane.script:not([hidden]) { display: flex; order: 2; flex: 0 0 clamp(120px, calc(var(--ali-study-panes, 1) * 104px + 28px), 46%) !important; min-height: 0 !important; border-top: 1px solid #1f1f24; }
+html.ali[data-layout^="phone"] main[data-tab="map"] .pane.script > .pane-head { display: none; }
+
+/* P41 Bar replay (replay.ts), as TradingView's: a floating glass toolbar, the scissors cursor with its cut line and the greyed future. */
+html.ali .pane.heat .replay-bar { display: none !important; }
+html.ali .ai-rp-bar { position: absolute; z-index: 6; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(22,22,26,.86); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 10px 34px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04); color: var(--ai-text); font: 500 12.5px var(--ai-font); user-select: none; -webkit-user-select: none; white-space: nowrap; }
+html.ali .ai-rp-bar[hidden] { display: none; }
+html.ali .ai-rp-grip { width: 10px; height: 26px; margin: 0 2px 0 1px; cursor: grab; border-radius: 4px; background: radial-gradient(circle, rgba(255,255,255,.28) 1px, transparent 1.4px) 0 0 / 5px 5px; opacity: .8; }
+html.ali .ai-rp-grip:active { cursor: grabbing; }
+html.ali .ai-rp-btn { height: 32px; min-width: 32px; padding: 0 7px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 8px; background: none; color: var(--ai-text); font: inherit; cursor: pointer; transition: background-color 120ms var(--ai-ease, ease), color 120ms var(--ai-ease, ease), opacity 120ms; }
+html.ali .ai-rp-btn .ai-ico svg { width: 18px; height: 18px; }
+html.ali .ai-rp-btn:hover:not(:disabled) { background: rgba(255,255,255,.07); }
+html.ali .ai-rp-btn:disabled { opacity: .35; cursor: default; }
+html.ali .ai-rp-play { width: 36px; background: var(--ai-accent); color: #fff; }
+html.ali .ai-rp-play:hover:not(:disabled) { background: #5a8fff; }
+html.ali .ai-rp-play:disabled { background: rgba(61,123,255,.35); }
+html.ali .ai-rp-sel .ai-ico:last-child svg { width: 13px; height: 13px; opacity: .6; }
+html.ali .ai-rp-rate { min-width: 40px; font-variant-numeric: tabular-nums; color: var(--ai-muted); font-weight: 600; }
+html.ali .ai-rp-time { padding: 0 8px; min-width: 128px; text-align: center; font-variant-numeric: tabular-nums; color: var(--ai-text); font-weight: 600; letter-spacing: .1px; }
+html.ali .ai-rp-bar.selecting .ai-rp-time { color: var(--ai-muted); font-weight: 500; }
+html.ali .ai-rp-sep { width: 1px; height: 20px; margin: 0 3px; background: rgba(255,255,255,.09); }
+html.ali .ai-rp-real { color: var(--ai-muted); }
+html.ali .ai-rp-real:hover:not(:disabled) { color: var(--ai-text); }
+html.ali .ai-rp-x .ai-ico svg { width: 16px; height: 16px; }
+html.ali .ai-rp-bar.playing .ai-rp-time::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 0; border-radius: 50%; background: var(--ai-accent); box-shadow: 0 0 0 3px rgba(61,123,255,.18); animation: ai-rp-pulse 1.2s ease-in-out infinite; }
+@keyframes ai-rp-pulse { 50% { opacity: .35; } }
+/* The pick: a scissors cursor, the cut after the candle under it, the future greyed, the candle's time on the axis, a hint at the top. */
+html.ali.ai-rp-selecting .pane.heat, html.ali.ai-rp-selecting .pane.heat canvas { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'%3E%3Cg stroke='black' stroke-width='3.6'%3E%3Ccircle cx='6.5' cy='7' r='2.6'/%3E%3Ccircle cx='6.5' cy='17' r='2.6'/%3E%3Cpath d='M8.6 8.6L20 17.5M8.6 15.4L20 6.5'/%3E%3C/g%3E%3Ccircle cx='6.5' cy='7' r='2.6'/%3E%3Ccircle cx='6.5' cy='17' r='2.6'/%3E%3Cpath d='M8.6 8.6L20 17.5M8.6 15.4L20 6.5'/%3E%3C/svg%3E") 12 12, crosshair; }
+html.ali .ai-rp-cut { position: absolute; z-index: 5; width: 0; border-left: 1.5px solid #2962ff; pointer-events: none; box-shadow: 0 0 8px rgba(41,98,255,.55); transform: translateX(-.75px); }
+html.ali .ai-rp-shade { position: absolute; z-index: 4; pointer-events: none; background: rgba(5,5,6,.62); }
+html.ali .ai-rp-tag { position: absolute; z-index: 6; pointer-events: none; padding: 3px 7px; border-radius: 5px; background: #2962ff; color: #fff; font: 600 11.5px var(--ai-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html.ali .ai-rp-hint { position: absolute; z-index: 6; top: 58px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 6px 6px 6px 12px; border-radius: 10px; background: rgba(22,22,26,.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 8px 28px rgba(0,0,0,.5); color: var(--ai-text); font: 500 12.5px var(--ai-font); white-space: nowrap; animation: ai-rp-in 160ms ease-out; }
+html.ali .ai-rp-hint .ai-ico svg { width: 16px; height: 16px; color: #6f9bff; }
+html.ali .ai-rp-hint-x { border: 0; border-radius: 7px; padding: 5px 10px; background: rgba(255,255,255,.07); color: var(--ai-text); font: inherit; cursor: pointer; }
+html.ali .ai-rp-hint-x:hover { background: rgba(255,255,255,.12); }
+html.ali .ai-rp-cut[hidden], html.ali .ai-rp-shade[hidden], html.ali .ai-rp-tag[hidden], html.ali .ai-rp-hint[hidden] { display: none; }
+@keyframes ai-rp-in { from { opacity: 0; transform: translate(-50%, -4px); } }
+html.ali .ai-pop.ai-rp-menu { min-width: 220px; }
+html.ali .ai-pop.ai-rp-menu .ai-menu-row { justify-content: space-between; font-size: 13.5px; padding: 8px 10px; }
+html.ali .ai-pop.ai-rp-menu .ai-menu-row small { color: var(--ai-muted); font-size: 11.5px; }
+html.ali .ai-pop.ai-rp-menu .ai-menu-row.on { background: rgba(61,123,255,.14); color: #8fb0ff; }
+/* Phone: the toolbar sits over the chart's foot, icons only, 44 px targets; the drawing pill steps aside while it shows. */
+html.ali[data-layout^="phone"] .ai-rp-bar { gap: 0; padding: 3px; border-radius: 14px; }
+html.ali[data-layout^="phone"] .ai-rp-lbl, html.ali[data-layout^="phone"] .ai-rp-grip, html.ali[data-layout^="phone"] .ai-rp-sel .ai-ico:last-child, html.ali[data-layout^="phone"] .ai-rp-sep, html.ali[data-layout^="phone"] .ai-rp-bar:not(.selecting) .ai-rp-x { display: none; }
+html.ali[data-layout^="phone"] .ai-rp-btn { height: 42px; min-width: 40px; padding: 0 6px; }
+html.ali[data-layout^="phone"] .ai-rp-play { width: 44px; }
+html.ali[data-layout^="phone"] .ai-rp-time { min-width: 0; padding: 0 4px; font-size: 11.5px; }
+html.ali[data-layout^="phone"] .ai-rp-hint { top: 8px; font-size: 12px; }
+html.ali[data-layout^="phone"]:has(.ai-rp-bar:not([hidden])) .ai-drawpill { transform: translateY(-58px); transition: transform 160ms ease; }

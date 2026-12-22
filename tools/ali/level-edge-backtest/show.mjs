@@ -1,0 +1,4 @@
+const r = (await import(process.argv[2], { with: { type: 'json' } })).default;
+for (const [h, o] of Object.entries(r.horizons)) { const s = o.all; console.log(`== ${h} core ${o.core} book ${o.book} | BSS ${s.coreBrierSkillPct.toFixed(2)}% ci90 ${s.ci90.map(x => x.toFixed(2))} | AUC ${s.base.auc.toFixed(3)}→${s.core.auc.toFixed(3)} | LL ${s.base.ll.toFixed(4)}→${s.core.ll.toFixed(4)} | book on top: brier ${s.book.overCore.brier.toFixed(5)}→${s.book.withBook.brier.toFixed(5)}`);
+  for (const b of s.buckets) if (b.n) console.log(`   edge ${b.edge.padEnd(14)} n ${String(b.n).padStart(6)}  base ${(b.base * 100).toFixed(1)}  model ${(b.model * 100).toFixed(1)}  seen ${(b.seen * 100).toFixed(1)}`);
+  for (const [sy, v] of Object.entries(s.perSym)) console.log(`   ${sy} n ${v.base.n} brier ${v.base.brier.toFixed(5)}→${v.core.brier.toFixed(5)} auc ${v.base.auc.toFixed(3)}→${v.core.auc.toFixed(3)}`); }

@@ -1,0 +1,1 @@
+for s in BTCUSDT XAUUSDT; do for m in 05 06 07 08 09 10; do f=$s-fundingRate-2026-$m.zip; [ -s $f ] || curl -sf -o $f https://data.binance.vision/data/futures/um/monthly/fundingRate/$s/$f || rm -f $f; done; done; echo F2DONE

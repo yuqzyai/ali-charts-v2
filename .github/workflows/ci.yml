@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run test:security
+      - run: npm run build
+      - name: Verify app, restored fixtures and startup paths
+        working-directory: .
+        run: |
+          node --test build/tools/tests/{ali-*,app-net,price-history,v2-price-history,app-liq-levels,bybit-full-refresh-trace,history-import*,request-guard,webmcp-token}.test.mjs
+      # The upstream suite has known failures documented in README. Keep the result visible separately.
+      - name: Full regression suite (informational)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: node --test --test-reporter=spec build/tools/tests/*.test.mjs

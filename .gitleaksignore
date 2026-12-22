@@ -1,0 +1,10 @@
+# gitleaks false positives: localStorage key names and test fixture ids, not credentials
+src/app/ali/drawing-settings.ts:generic-api-key:16
+src/app/draw/storage.ts:generic-api-key:8
+src/app/store.ts:generic-api-key:520
+tests/app-liq-split.test.mts:generic-api-key:24
+tests/app-liq-stripe-groups.test.mts:generic-api-key:224
+tests/app-liq-plus.test.mts:generic-api-key:1178
+tests/app-liq-plus.test.mts:generic-api-key:1420
+tests/app-liq-plus.test.mts:generic-api-key:1487
+tests/app-liq-plus.test.mts:generic-api-key:1512

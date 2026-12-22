@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Ali Charts",
+  "short_name": "Ali Charts",
+  "description": "Ali Charts: live heatmap, footprint and order flow for gold, Nasdaq and EUR/USD.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0b0d",
+  "theme_color": "#0b0b0d",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "categories": [
+    "finance"
+  ]
+}

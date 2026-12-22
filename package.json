@@ -1,0 +1,59 @@
+{
+  "name": "ali-charts",
+  "version": "2.0.0",
+  "description": "Order-flow and liquidity charting for gold, FX, indices and crypto perps, with an out-of-sample research layer. Built on LiquidityMapperFast (MIT).",
+  "private": true,
+  "license": "MIT",
+  "author": "Ali Savaş",
+  "contributors": [
+    "Karl (LiquidityMapperFast, upstream author)"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuqzyai/ali-charts-v2.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "dev": "npm run build && node build/tools/scripts/start-live.mjs",
+    "dev:live": "npm run build && node build/tools/scripts/start-live.mjs",
+    "dev:fixture": "npm run build && node build/tools/scripts/start-fixture.mjs",
+    "ui": "npm run check:assets && vite --config vite.config.mts",
+    "dev:client": "npm run check:assets && vite --config vite.config.mts",
+    "build:site": "npm run check:assets && npm run typecheck && vite build --config vite.config.mts",
+    "preview:site": "vite preview --config vite.config.mts",
+    "server": "npm run build:node && node build/node/server/main.mjs",
+    "start": "npm run build && node build/tools/scripts/start-live.mjs",
+    "test": "npm run build:node && npm run build:tools && node --test build/tools/tests/*.test.mjs",
+    "smoke:binance:spot:gap": "npm run build:tools && node build/tools/scripts/binance-spot-live-gap-recovery-smoke.mjs",
+    "smoke:binance:usdm:gap": "npm run build:tools && node build/tools/scripts/binance-spot-live-gap-recovery-smoke.mjs --market-type=perpetual",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.tools.json --noEmit",
+    "build:node": "tsc -p tsconfig.node.json",
+    "build": "npm run check:assets && npm run typecheck && npm run build:node && npm run build:tools && vite build --config vite.config.mts && vite build --config vite.plus.config.mts && node tools/ali/check-assets.mjs --dist",
+    "build:tools": "tsc -p tsconfig.tools.json",
+    "build:wasm": "npm run build:tools && node build/tools/scripts/build-wasm.mjs",
+    "test:wasm": "cargo test --manifest-path crates/hlm-kernels/Cargo.toml",
+    "coins": "npm run build:tools && node build/tools/scripts/coins.mjs",
+    "reference": "npm run build:tools && node build/tools/scripts/script-reference.mjs",
+    "report:venues": "npm run build:tools && node build/tools/scripts/venue-report.mjs",
+    "parity": "npm run build:tools && node build/tools/scripts/parity.mjs",
+    "i18n:template": "npm run build:tools && node build/tools/scripts/i18n-keys.mjs",
+    "i18n:guide": "npm run build:tools && node build/tools/scripts/i18n-guide.mjs",
+    "hl:record": "node tools/ali/hl-recorder.mjs",
+    "check:assets": "node tools/ali/check-assets.mjs",
+    "test:security": "node --test tests/security/*.test.mjs"
+  },
+  "dependencies": {
+    "vite": "^6.4.6",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  },
+  "overrides": {
+    "source-map-js": "^1.2.2"
+  }
+}
