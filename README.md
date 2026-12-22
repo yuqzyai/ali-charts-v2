@@ -168,8 +168,8 @@ npm run typecheck
 npm test
 ```
 
-The V2 test run passed **3,843 of 3,869 tests**. The 26 remaining failures cover interface defaults, translation coverage,
-compact layouts, timeframes and catalogue refresh. All 107 targeted tests and four separate security tests passed.
+The V2 test run passed **3,849 of 3,869 tests**. The 20 remaining failures cover interface defaults, themes, translation coverage,
+compact layouts, timeframes and saved layouts. All 107 targeted tests and four separate security tests passed.
 
 ## Project layout
 
@@ -184,7 +184,7 @@ compact layouts, timeframes and catalogue refresh. All 107 targeted tests and fo
 
 ## Roadmap
 
-- [ ] Update the 30 upstream tests to the fork's defaults; add CI for the full suite
+- [ ] Update the 20 upstream tests to the fork's defaults; add CI for the full suite
 - [ ] CME data (GC, NQ, 6E) next to the crypto-perp proxies
 - [ ] Real liquidation-print history, to test the liquidation ideas that are currently untestable
 - [ ] Re-run the research on new out-of-sample months and publish the drift
