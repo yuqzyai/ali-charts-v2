@@ -16,7 +16,7 @@ const SPOT = '#3d8bfd', PERP = '#ffb648';
 /** Okabe-Ito reddish purple and bluish green: they stay apart from each other and from the blue and orange of a colour-blind theme's buy and sell. */
 const SPOT_ALT = '#cc79a7', PERP_ALT = '#009e73';
 /** The last resort, for a theme whose buy and sell are near both pairs above. */
-const SPOT_LAST = '#8e6be0';
+const SPOT_LAST = '#8e6be0', PERP_LAST = '#f0e442';
 /** Hues closer than this (degrees) are read as the same colour. */
 const NEAR = 30;
 const cache = new WeakMap<Palette, LaneColors>();
@@ -49,7 +49,7 @@ function legible(color: string, p: LaneTheme): string {
 /** The two line colours (and their quiet tones) for a theme. */
 export function laneColorsFor(p: LaneTheme): LaneColors {
   // Blue and amber first; then the colour-blind-safe pair; then mixes of the four with the violet, whichever first stays clear of the theme's colours.
-  const pairs: [string, string][] = [[SPOT, PERP], [SPOT_ALT, PERP_ALT], [SPOT_LAST, PERP], [SPOT, SPOT_ALT], [SPOT_LAST, PERP_ALT], [SPOT, PERP_ALT]];
+  const pairs: [string, string][] = [[SPOT, PERP], [SPOT_ALT, PERP_ALT], [SPOT_LAST, PERP], [SPOT, SPOT_ALT], [SPOT_LAST, PERP_ALT], [SPOT, PERP_LAST], [SPOT, PERP_ALT]];
   // Judged as they are drawn: the nudge toward the text colour for contrast can move a hue toward the theme's own.
   const drawn = pairs.map(([a, b]) => [legible(a, p), legible(b, p)] as const);
   const [spot, perp] = drawn.find(([a, b]) => !nearDirection(a, p) && !nearDirection(b, p)) ?? drawn[1]!;

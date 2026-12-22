@@ -223,9 +223,14 @@ let PANE_W = Infinity;
  * side's colour (Karl, 2026-11-01: on a phone the two columns left the map too little room, and the liquidation levels are the more useful).
  */
 export const PROFILE_STRIP_W = 16;
+// Predict the same column width that the map will actually draw at this size.
+function profileWidthAt(compact: boolean): number {
+  if (compact) return 72;
+  return typeof document !== 'undefined' && document.documentElement.classList.contains('ali') ? aliPrefs().bookW : 128;
+}
 export function setCompactGutters(compact: boolean, paneW = Infinity): void {
   COMPACT = compact; PANE_W = paneW;
-  AXIS_W = Math.max(compact ? 58 : 64, axisNeed()); PROFILE_W = compact ? 72 : (typeof document !== 'undefined' && document.documentElement.classList.contains('ali') ? aliPrefs().bookW : 112); TRADED_W = compact ? 0 : 96;
+  AXIS_W = Math.max(compact ? 58 : 64, axisNeed()); PROFILE_W = profileWidthAt(compact); TRADED_W = compact ? 0 : 96;
   COLUMNS_FIT = TRADED_W > 0 ? Math.max(1, Math.floor((paneW / 2 - AXIS_W - PROFILE_W) / TRADED_W)) : 0;
 }
 /** Whether the volume profile columns can be drawn: switched on, and the map is wide enough to have them (a phone has none). */
@@ -338,7 +343,7 @@ export function leftGutter(state: AppState): number { return sideColumns(state).
  * narrowed and the traded ones go, so a narrower pane can have the wider plot (500 px: 90 of gutter; 560 px: 416).
  */
 export function gutterAt(paneW: number, state: AppState): number {
-  const compact = paneW < COMPACT_PANE, axis = Math.max(compact ? 58 : 64, axisNeed()), profile = compact ? 84 : (typeof document !== 'undefined' && document.documentElement.classList.contains('ali') ? aliPrefs().bookW + 16 : 128), traded = compact ? 0 : 96;
+  const compact = paneW < COMPACT_PANE, axis = Math.max(compact ? 58 : 64, axisNeed()), profile = profileWidthAt(compact), traded = compact ? 0 : 96;
   const fit = traded > 0 ? Math.max(1, Math.floor((paneW / 2 - axis - profile) / traded)) : 0;
   const liq = liqColumnShown(state);
   const book = !state.show.profile ? 0 : compact && liq ? PROFILE_STRIP_W : profile;

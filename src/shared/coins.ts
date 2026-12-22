@@ -293,8 +293,13 @@ export function buildCatalogue(lists: Partial<Record<CoinVenue, ListRow[] | null
     lists: Object.fromEntries(COIN_VENUES.flatMap(v => read.includes(v) ? [[v, now]] : previous?.lists[v] ? [[v, previous.lists[v]!]] : [])),
     coins: [{ ...BTC, volumeUsd: Math.round(btcVolume), price: btcPrice }, ...coins],
   };
-  if (previous && out.coins.length < (1 - MAX_LOSS) * previous.coins.length) {
-    notes.push(`${out.coins.length} coins against ${previous.coins.length} before: the previous catalogue stands`);
+  // parseCatalogue adds the built-in markets even when no exchange listed them.
+  // Compare exchange coverage on both sides without letting fixed entries mask a loss.
+  const listedCount = (items: readonly Coin[]) => items.filter(c => !EXTRA_COINS.some(x => x.coin === c.coin)).length;
+  const priorCount = previous ? listedCount(previous.coins) : 0;
+  const currentCount = listedCount(out.coins);
+  if (previous && currentCount < (1 - MAX_LOSS) * priorCount) {
+    notes.push(`${currentCount} coins against ${priorCount} before: the previous catalogue stands`);
     return { catalogue: previous, notes, fresh: false };
   }
   return { catalogue: out, notes, fresh: true };
